@@ -12,7 +12,11 @@ app.use(express.json());
 app.get("/api/healthz", handlerReadiness);
 app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerMetricsReset);
-app.post("/api/validate_chirp", handlerValidateChirp);
+app.post("/api/validate_chirp", async (req, res, next) => {
+    Promise.resolve(handlerValidateChirp(req, res)).catch(next);
+});
+
+app.use(errorHandler)
 
 app.listen(PORT, () => console.log(`Server is running on: ${PORT}`));
 
@@ -34,47 +38,50 @@ function handlerReadiness(req: Request, res: Response) {
     res.send("OK");
 }
 
-type validateChirp = {
-    body: string;
-}
-
-type Error = {
-    error: string;
-}
-
 function handlerValidateChirp(req: Request, res: Response) {
-    let reqBody = "";
+    type validateChirp = {
+        body: string;
+    }
 
-    res.header({
-        "Content-Type": "application/json",
-    })
+    const params = req.body;
 
-    req.on("data", (chunk) => {
-        reqBody += chunk
-    });
-    req.on("end", () => {
-        try {
-            const parsed = JSON.parse(reqBody);
-            if (typeof parsed.body !== "string") {
-                throw new Error();
-            }
-            if(parsed.body.length > 140){
-                throw new Error("Chirp is too long");
-            }
-            res.status(200);
-            res.send(JSON.stringify({
-                "valid": true,
-            }))
-        } catch (err) {
-            if (err instanceof Error) {
-                const error: Error = {
-                    error: err.message,
-                }
-                const response = JSON.stringify(error);
 
-                res.status(400);
-                res.send(response);
-            }
+
+    if (typeof params.body !== "string") {
+        res.set({
+            "Content-Type": "application/json",
+        });
+        res.status(400);
+        res.send(JSON.stringify({
+            error: "Something went wrong"
+        }));
+        return;
+    }
+
+    if (params.body.length > 140) {
+        throw new Error("Something went wrong on our end");
+    }
+
+    const parts: string[] = params.body.split(" ");
+    parts.forEach((element, idx) => {
+        if (["kerfuffle", "sharbert", "fornax"].includes(element.toLowerCase())) {
+            parts[idx] = "****";
         }
     });
+
+    const cleaned = parts.join(" ");
+    res.set({
+        "Content-Type": "application/json",
+    });
+    res.status(200);
+    res.send(JSON.stringify({
+        "cleanedBody": cleaned,
+    }));
+}
+
+function errorHandler(err: Error, req: Request, res: Response, next: NextFunction){
+    res.status(500);
+    res.send(JSON.stringify({
+        error: err.message,
+    })) 
 }
