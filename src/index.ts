@@ -1,5 +1,6 @@
 import express, { Request, Response, NextFunction } from "express";
 import { handlerMetrics, handlerMetricsReset, middlewareMetricsInc } from "./config.js";
+import { BadRequestError, errorHandler } from "./handlers/errors.js";
 
 const app = express();
 const PORT = 8080
@@ -43,23 +44,16 @@ function handlerValidateChirp(req: Request, res: Response) {
         body: string;
     }
 
-    const params = req.body;
+    const params: validateChirp = req.body;
 
 
 
     if (typeof params.body !== "string") {
-        res.set({
-            "Content-Type": "application/json",
-        });
-        res.status(400);
-        res.send(JSON.stringify({
-            error: "Something went wrong"
-        }));
-        return;
+        throw new BadRequestError("Bad JSON structure");
     }
 
     if (params.body.length > 140) {
-        throw new Error("Something went wrong on our end");
+        throw new BadRequestError("Chirp is too long. Max length is 140");
     }
 
     const parts: string[] = params.body.split(" ");
@@ -77,11 +71,4 @@ function handlerValidateChirp(req: Request, res: Response) {
     res.send(JSON.stringify({
         "cleanedBody": cleaned,
     }));
-}
-
-function errorHandler(err: Error, req: Request, res: Response, next: NextFunction){
-    res.status(500);
-    res.send(JSON.stringify({
-        error: err.message,
-    })) 
 }
