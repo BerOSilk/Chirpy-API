@@ -1,7 +1,7 @@
 import { NewChirp } from "../lib/db/schema.js";
 import { BadRequestError, NotFoundError } from "./errors.js";
 import { Request, Response } from "express";
-import { createChirp } from "../lib/db/queries/chirps.js";
+import { createChirp, getChirp, getChirps } from "../lib/db/queries/chirps.js";
 import { DrizzleError } from "drizzle-orm";
 
 export async function handlerChirpPost(req: Request, res: Response) {
@@ -32,7 +32,28 @@ export async function handlerChirpPost(req: Request, res: Response) {
     res.send(JSON.stringify(chirp));
 }
 
+export async function handlerChirpsGet(req: Request, res: Response) {
+    const chirps = await getChirps();
 
+    res.set({
+        "Content-Type": "application/json"
+    });
+    res.status(200);
+    res.send(JSON.stringify(chirps));
+}
+
+export async function handlerChirpGet(req: Request, res: Response) {
+    const id = req.params.chirpId;
+    const chirp = await getChirp(id as string);
+    if(!chirp){
+        throw new NotFoundError("chirp with that ID not found");
+    }
+    res.set({
+        "Content-Type": "application/json"
+    });
+    res.status(200);
+    res.send(JSON.stringify(chirp));
+}
 
 export function validateAndClean(body: string) {
 

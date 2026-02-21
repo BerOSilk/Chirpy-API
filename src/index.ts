@@ -8,7 +8,7 @@ import { config } from "./config.js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { handlerUserPost } from "./handlers/users.js";
-import { handlerChirpPost } from "./handlers/chirps.js";
+import { handlerChirpsGet, handlerChirpPost, handlerChirpGet } from "./handlers/chirps.js";
 
 const app = express();
 const PORT = 8080
@@ -27,6 +27,8 @@ app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerMetricsReset);
 
 app.post("/api/chirps", handlerChirpPost);
+app.get("/api/chirps", handlerChirpsGet);
+app.get("/api/chirps/:chirpId", handlerChirpGet);
 
 app.post("/api/users", handlerUserPost);
 
