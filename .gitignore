@@ -6,4 +6,4 @@ package.json
 tsconfig.json
 server.log
 src/lib/db-out
-drizzle.config.ts
+.env

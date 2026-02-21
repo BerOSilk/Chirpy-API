@@ -1,11 +1,15 @@
 import { Request, Response, NextFunction } from "express";
 
+process.loadEnvFile();
+
 type APIConfig = {
     fileserverHits: number;
+    dbURL: string;
 }
 
-const config = {
+export const config = {
     fileserverHits: 0,
+    dbUrl: envOrThrow("DB_URL"),
 };
 
 export function middlewareMetricsInc(req: Request, res: Response, next: NextFunction) {
@@ -13,19 +17,10 @@ export function middlewareMetricsInc(req: Request, res: Response, next: NextFunc
     next();
 }
 
-export function handlerMetrics(req: Request, res: Response) {
-    res.set({
-        "Content-type": "text/html",
-        "charset": "utf-8",
-    });
-    res.send(`<html><body><h1>Welcome, Chirpy Admin</h1><p>Chirpy has been visited ${config.fileserverHits} times!</p></body></html>`);
-}
 
-export function handlerMetricsReset(req: Request, res: Response) {
-    config.fileserverHits = 0;
-    res.set({
-        "Content-type": "text/plain",
-        "charset": "utf-8",
-    });
-    res.send("reset to 0");
+
+function envOrThrow(key: string) {
+    const variable = process.env?.[key];
+    if(!variable) throw new Error(`${key} is not defined`);
+    return variable;
 }
