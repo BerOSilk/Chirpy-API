@@ -35,21 +35,21 @@ export function errorHandler(err: Error, req: Request, res: Response, next: Next
         }));
         return;
     }
-    if(err instanceof BadRequestError) {
+    if(err instanceof UnauthorizedError) {
         res.status(401);
         res.send(JSON.stringify({
             error: err.message
         }));
         return;
     }   
-    if(err instanceof BadRequestError) {
+    if(err instanceof ForbiddenError) {
         res.status(403);
         res.send(JSON.stringify({
             error: err.message
         }));
         return;
     }   
-    if(err instanceof BadRequestError) {
+    if(err instanceof NotFoundError) {
         res.status(404);
         res.send(JSON.stringify({
             error: err.message
