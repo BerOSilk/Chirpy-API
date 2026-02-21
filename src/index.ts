@@ -1,12 +1,20 @@
 import express, { Request, Response, NextFunction } from "express";
 import { middlewareMetricsInc } from "./config.js";
 import { errorHandler } from "./handlers/errors.js";
-import { handlerMetrics, handlerMetricsReset } from "./handlers/metrics.js";
-import { handlerReadiness } from "./handlers/ping.js";
-import { handlerValidateChirp } from "./handlers/chirps.js";
+import { handlerMetrics, handlerMetricsReset } from "./handlers/admin.js";
+import { handlerReadiness } from "./handlers/health.js";
+import postgres from "postgres";
+import { config } from "./config.js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { handlerUserPost } from "./handlers/users.js";
+import { handlerChirpPost } from "./handlers/chirps.js";
 
 const app = express();
 const PORT = 8080
+
+const migrationClient = postgres(config.db.dbURL, { max: 1 });
+await migrate(drizzle(migrationClient), config.db.migrationConfig);
 
 app.use("/app", middlewareMetricsInc, express.static("./src/app"));
 app.use("/app/assets/logo.png", middlewareMetricsInc, express.static("./src/app/assets/logo.png"));
@@ -14,11 +22,14 @@ app.use("/app/assets/logo.png", middlewareMetricsInc, express.static("./src/app/
 app.use(middlewareLogResponses);
 app.use(express.json());
 app.get("/api/healthz", handlerReadiness);
+
 app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerMetricsReset);
-app.post("/api/validate_chirp", async (req, res, next) => {
-    Promise.resolve(handlerValidateChirp(req, res)).catch(next);
-});
+
+app.post("/api/chirps", handlerChirpPost);
+
+app.post("/api/users", handlerUserPost);
+
 app.use(errorHandler)
 
 app.listen(PORT, () => console.log(`Server is running on: ${PORT}`));

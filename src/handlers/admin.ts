@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { config } from "../config.js";
-import { DeleteUsers } from "../lib/db/queries.js";
+import { DeleteUsers } from "../lib/db/queries/users.js";
 
 export function handlerMetrics(req: Request, res: Response) {
     res.set({

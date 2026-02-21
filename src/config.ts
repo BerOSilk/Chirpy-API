@@ -1,26 +1,41 @@
+import { MigrationConfig } from "drizzle-orm/migrator";
 import { Request, Response, NextFunction } from "express";
 
 process.loadEnvFile();
 
 type APIConfig = {
     fileserverHits: number;
+}
+
+type DBConfig = {
+    migrationConfig: MigrationConfig;
     dbURL: string;
 }
 
-export const config = {
-    fileserverHits: 0,
-    dbUrl: envOrThrow("DB_URL"),
+type Config = {
+    api: APIConfig;
+    db: DBConfig;
+}
+
+export const config: Config = {
+    api: {
+        fileserverHits: 0,
+    },
+    db: {
+        migrationConfig: {
+            migrationsFolder: "./src/lib/db-out",
+        },
+        dbURL: envOrThrow("DB_URL"),
+    }
 };
 
 export function middlewareMetricsInc(req: Request, res: Response, next: NextFunction) {
-    config.fileserverHits++;
+    config.api.fileserverHits++;
     next();
 }
 
-
-
 function envOrThrow(key: string) {
     const variable = process.env?.[key];
-    if(!variable) throw new Error(`${key} is not defined`);
+    if (!variable) throw new Error(`${key} is not defined`);
     return variable;
 }
