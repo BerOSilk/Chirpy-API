@@ -37,12 +37,16 @@ export async function handlerChirpPost(req: Request, res: Response) {
 export async function handlerChirpsGet(req: Request, res: Response) {
 
     let authorId = req.query.authorId;
-
     if(!authorId || typeof authorId !== "string"){
         authorId = undefined;
     }
 
-    const chirps = await getChirps(authorId);
+    let sort = req.query.sort;
+    if(!sort || typeof sort !== "string" || !["asc","desc"].includes(sort)){
+        sort = undefined;
+    }
+
+    const chirps = await getChirps(authorId, sort);
 
     res.set({
         "Content-Type": "application/json"
