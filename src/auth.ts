@@ -28,14 +28,13 @@ export function makeJWT(userID: string, expiresIn: number, secret: string): stri
 export function validateJWT(tokenString: string, secret: string): string {
     try {
         const payload = jwt.verify(tokenString, secret) as JwtPayload;
-        console.log(payload.sub);
         if (!payload.sub) {
-            throw new Error("JWT payload missing subject (user ID)");
+            throw new UnauthorizedError("JWT payload missing subject (user ID)");
         }
         return payload.sub;
     } catch (err) {
         if (err instanceof jwt.JsonWebTokenError || err instanceof jwt.TokenExpiredError) {
-            throw new Error("Invalid or Expired JWT");
+            throw new UnauthorizedError("Invalid or Expired JWT");
         }
         throw err;
     }
@@ -49,5 +48,12 @@ export function getBearerToken(req: Request): string {
 }
 
 export function makeRefreshToken() {
-    return randomBytes(32).toString()
+    return randomBytes(32).toString('hex');
+}
+
+export function getAPIKey(req: Request): string {
+    const bearer = req.get("Authorization");
+    if(!bearer || !bearer.includes("ApiKey ")) throw new UnauthorizedError("Token does not exist");
+    const token = bearer.split(" ")[1];
+    return token;
 }

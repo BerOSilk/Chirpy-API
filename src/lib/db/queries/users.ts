@@ -15,3 +15,18 @@ export async function getUserByEmail(email: string) {
 export async function DeleteUsers() {
     await db.delete(users);
 }
+
+export async function UpdateUser(userId: string, user: NewUser) {
+    const [result] = await db.update(users).set({
+        email: user.email,
+        hashedPassword: user.hashedPassword,
+    }).where(eq(users.id, userId)).returning();
+    return result;
+}
+
+export async function UpgradetoChirpyRed(userId: string) {
+    const [result] = await db.update(users).set({
+        isChirpyRed: true,
+    }).where(eq(users.id, userId)).returning();
+    return result;
+}

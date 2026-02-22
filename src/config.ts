@@ -6,6 +6,7 @@ process.loadEnvFile();
 type APIConfig = {
     fileserverHits: number;
     jwtSecret: string;
+    apiKey: string;
 }
 
 type DBConfig = {
@@ -22,6 +23,7 @@ export const config: Config = {
     api: {
         fileserverHits: 0,
         jwtSecret: envOrThrow("JWT_SECRET"),
+        apiKey: envOrThrow("POLKA_KEY"),
     },
     db: {
         migrationConfig: {

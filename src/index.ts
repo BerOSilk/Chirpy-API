@@ -7,9 +7,10 @@ import postgres from "postgres";
 import { config } from "./config.js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
-import { handlerUserPost } from "./handlers/users.js";
-import { handlerChirpsGet, handlerChirpPost, handlerChirpGet } from "./handlers/chirps.js";
-import { handlerLogin } from "./handlers/auth.js";
+import { handlerUserPost, handlerUserPut } from "./handlers/users.js";
+import { handlerChirpsGet, handlerChirpPost, handlerChirpGet, handlerDeleteChirp } from "./handlers/chirps.js";
+import { handlerLogin, handlerRefresh, handlerRevoke } from "./handlers/auth.js";
+import { handlerPolka } from "./handlers/polka.js";
 
 const app = express();
 const PORT = 8080
@@ -28,12 +29,18 @@ app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerMetricsReset);
 
 app.post("/api/login", handlerLogin);
+app.post("/api/refresh", handlerRefresh);
+app.post("/api/revoke", handlerRevoke);
 
 app.post("/api/chirps", handlerChirpPost);
 app.get("/api/chirps", handlerChirpsGet);
 app.get("/api/chirps/:chirpId", handlerChirpGet);
+app.delete("/api/chirps/:chirpId", handlerDeleteChirp);
 
 app.post("/api/users", handlerUserPost);
+app.put("/api/users", handlerUserPut);
+
+app.post("/api/polka/webhooks", handlerPolka);
 
 app.use(errorHandler)
 
