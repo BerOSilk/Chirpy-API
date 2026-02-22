@@ -1,7 +1,10 @@
 import { Request, Response } from "express";
 import { BadRequestError, NotFoundError, UnauthorizedError } from "./errors.js";
 import { getUserByEmail } from "../lib/db/queries/users.js";
-import { checkPasswordHash } from "../auth.js";
+import { checkPasswordHash, makeJWT } from "../auth.js";
+import { config } from "../config.js";
+
+const DEFAULT_EXPIRATION_TIME = 3600;
 
 export async function handlerLogin(req: Request, res: Response) {
     const params = req.body;
@@ -14,6 +17,10 @@ export async function handlerLogin(req: Request, res: Response) {
         throw new BadRequestError("password is required");
     }
 
+    if(!params.expiresInSeconds || typeof params.expiresInSeconds !== "number") {
+        params.expiresInSeconds = 3600;
+    }
+
     const user = await getUserByEmail(params.email);
     if (!user) {
         throw new NotFoundError("user does not exist");
@@ -21,10 +28,11 @@ export async function handlerLogin(req: Request, res: Response) {
 
 
     const check = await checkPasswordHash(params.password, user.hashedPassword);
-    console.log(params.password);
     if (!check) {
         throw new UnauthorizedError("Incorrect email or password");
     }
+
+    const token = makeJWT(user.id, params.expiresInSeconds, config.api.jwtSecret);
 
     res.set({
         "Content-Type": "application/json",
@@ -35,5 +43,6 @@ export async function handlerLogin(req: Request, res: Response) {
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
         email: user.email,
+        token: token,
     }))
 }

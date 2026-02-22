@@ -5,6 +5,7 @@ process.loadEnvFile();
 
 type APIConfig = {
     fileserverHits: number;
+    jwtSecret: string;
 }
 
 type DBConfig = {
@@ -20,6 +21,7 @@ type Config = {
 export const config: Config = {
     api: {
         fileserverHits: 0,
+        jwtSecret: envOrThrow("JWT_SECRET"),
     },
     db: {
         migrationConfig: {

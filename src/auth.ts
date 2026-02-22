@@ -1,6 +1,8 @@
 import argon2 from "argon2"
 import jwt, { JwtPayload } from "jsonwebtoken";
 import {Request} from "express";
+import { UnauthorizedError } from "./handlers/errors.js";
+import { randomBytes } from "node:crypto";
 
 type Payload = Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">;
 
@@ -39,7 +41,13 @@ export function validateJWT(tokenString: string, secret: string): string {
     }
 }
 
-export function getBearerToken(req: Request) {
-    const header = req.get("Authorization");
-    if()
+export function getBearerToken(req: Request): string {
+    const bearer = req.get("Authorization");
+    if(!bearer || !bearer.includes("Bearer ")) throw new UnauthorizedError("Token does not exist");
+    const token = bearer.split(" ")[1];
+    return token;
+}
+
+export function makeRefreshToken() {
+    return randomBytes(32).toString()
 }

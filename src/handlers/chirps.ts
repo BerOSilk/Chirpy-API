@@ -1,10 +1,16 @@
 import { NewChirp } from "../lib/db/schema.js";
-import { BadRequestError, NotFoundError } from "./errors.js";
+import { BadRequestError, NotFoundError, UnauthorizedError } from "./errors.js";
 import { Request, Response } from "express";
 import { createChirp, getChirp, getChirps } from "../lib/db/queries/chirps.js";
 import { DrizzleError } from "drizzle-orm";
+import { getBearerToken, validateJWT } from "../auth.js";
+import { config } from "../config.js";
 
 export async function handlerChirpPost(req: Request, res: Response) {
+
+    const token = getBearerToken(req);
+    const userId = validateJWT(token, config.api.jwtSecret);
+    console.log("->", userId);
     const params: NewChirp = req.body;
     let cleaned = "";
     let chirp = undefined;
@@ -12,16 +18,13 @@ export async function handlerChirpPost(req: Request, res: Response) {
         cleaned = validateAndClean(params.body);
         chirp = await createChirp({
             body: cleaned,
-            userId: params.userId,
+            userId: userId,
         });
     } catch (err) {
         if(err instanceof DrizzleError){
             throw new NotFoundError("User with that ID does not exist");
         }
         throw err;
-    }
-    if (!params.userId) {
-        throw new Error("Bad JSON structure(user_id is required)")
     }
 
     res.set({
