@@ -9,6 +9,7 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { handlerUserPost } from "./handlers/users.js";
 import { handlerChirpsGet, handlerChirpPost, handlerChirpGet } from "./handlers/chirps.js";
+import { handlerLogin } from "./handlers/auth.js";
 
 const app = express();
 const PORT = 8080
@@ -25,6 +26,8 @@ app.get("/api/healthz", handlerReadiness);
 
 app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerMetricsReset);
+
+app.post("/api/login", handlerLogin);
 
 app.post("/api/chirps", handlerChirpPost);
 app.get("/api/chirps", handlerChirpsGet);
